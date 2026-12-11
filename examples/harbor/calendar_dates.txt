@@ -1,0 +1,2 @@
+service_id,date,exception_type
+closed,20261014,2

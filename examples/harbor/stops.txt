@@ -1,0 +1,6 @@
+stop_id,stop_name,stop_lat,stop_lon
+pier,North Pier,41.5,-70.3
+boat,Boatyard,41.5016,-70.2974
+market,Market Hall,41.5022,-70.293
+yard,Foundry,41.5054,-70.2885
+art,Galleries,41.5054,-70.285
