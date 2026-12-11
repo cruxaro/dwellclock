@@ -13,6 +13,7 @@ export function checkpoints(group) {
 
 function departure(recording, planned, cache) {
   const { trip, entry } = planned;
+  if (recording.contestedDepartures.get(trip.id)?.has(entry.sequence)) return { status: 'conflicting' };
   const tracks = recording.trips.get(trip.id) ?? [];
   const explicit = [];
   for (const track of tracks) {

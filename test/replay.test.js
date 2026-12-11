@@ -126,6 +126,26 @@ test('derived checkpoint passages remain estimates and conflicts never double-co
   assert.equal(result.intervals[0].evidence, 'includes estimate');
 });
 
+test('a contested explicit checkpoint departure prevents a later GPS estimate', () => {
+  const { schedule, market } = setup();
+  const bracket = row('a', 'h41', at(4, 30), 41.50203, -70.29440) +
+    row('a', 'h41', at(5, 30), 41.50265, -70.29237);
+  const withoutClaim = recordings(schedule, header + bracket);
+  assert.equal(compareSchedule(market, withoutClaim).schedule[0].status, 'estimated');
+
+  const claimed = row('a', 'h41', at(3), 41.5022, -70.293, '3,departure');
+  const conflicting = row('a', 'h41', at(3), 41.5023, -70.293, '3,departure');
+  const alreadyConflicted = row('a', 'h41', at(3), 41.5021, -70.293);
+  for (const disputed of [claimed + conflicting, conflicting + claimed, alreadyConflicted +
+    row('a', 'h41', at(3), 41.5020, -70.293) + claimed]) {
+    const data = recordings(schedule, header + disputed + bracket);
+    assert.equal(data.quality.conflicts, 1);
+    const result = compareSchedule(market, data);
+    assert.equal(result.schedule[0].status, 'conflicting');
+    assert.equal(result.schedule[0].time, undefined);
+  }
+});
+
 test('CSV and schedule imports have explicit row, size, time and unsupported-source errors', () => {
   assert.deepEqual(csv('\uFEFFname,value\r\n"quoted ""name""","a,b"\r\n', 'Fixture', ['name']), [{ name: 'quoted "name"', value: 'a,b' }]);
   assert.throws(() => csv('name,name\na,b', 'Fixture'), /repeated/);

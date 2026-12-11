@@ -9,6 +9,10 @@ function same(left, right) {
     left.sequence === right.sequence && left.event === right.event;
 }
 
+function withinTripWindow(reading, trip) {
+  return reading.time >= 0 && reading.time < 172800 && reading.time >= trip.start - 3600 && reading.time <= trip.end + 7200;
+}
+
 export function recordings(schedule, input) {
   const shapes = new Map();
   for (const trip of schedule.trips.values()) {
@@ -17,8 +21,16 @@ export function recordings(schedule, input) {
   const rows = csv(input, 'Vehicle recording', ['vehicle_id', 'trip_id', 'timestamp', 'latitude', 'longitude'], 24000);
   const byVehicle = new Map();
   const received = new Map();
+  const contestedDepartures = new Map();
   const quality = { rows: rows.length, observations: 0, duplicates: 0, conflicts: 0, reordered: 0, unknownTrips: 0,
     inactiveTrips: 0, outsideTrip: 0, offRoute: 0, ambiguous: 0, sparse: 0, discontinuities: 0, unmappedDeparture: 0 };
+  function rememberContestedDeparture(reading) {
+    if (reading?.event !== 'departure') return;
+    const trip = schedule.trips.get(reading.tripId);
+    if (!trip || !withinTripWindow(reading, trip) || !trip.stops.some(stop => stop.sequence === reading.sequence)) return;
+    if (!contestedDepartures.has(trip.id)) contestedDepartures.set(trip.id, new Set());
+    contestedDepartures.get(trip.id).add(reading.sequence);
+  }
   for (const row of rows) {
     const vehicle = key(row.vehicle_id, 'vehicle_id');
     const tripId = key(row.trip_id, 'recorded trip_id');
@@ -38,9 +50,13 @@ export function recordings(schedule, input) {
     if (times.has(time)) {
       const first = times.get(time);
       if (first && same(first, reading)) quality.duplicates++;
-      else if (first) {
-        times.set(time, null);
-        quality.conflicts++;
+      else {
+        rememberContestedDeparture(reading);
+        if (first) {
+          rememberContestedDeparture(first);
+          times.set(time, null);
+          quality.conflicts++;
+        }
       }
     } else times.set(time, reading);
   }
@@ -58,7 +74,7 @@ export function recordings(schedule, input) {
         breakBefore = true;
         continue;
       }
-      if (reading.time < 0 || reading.time >= 172800 || reading.time < trip.start - 3600 || reading.time > trip.end + 7200) {
+      if (!withinTripWindow(reading, trip)) {
         quality.outsideTrip++;
         breakBefore = true;
         continue;
@@ -99,7 +115,7 @@ export function recordings(schedule, input) {
     trips.get(track.trip.id).push(track);
     need(group.length <= 1400, 'A route direction can contain at most 1,400 recorded trip segments.');
   }
-  return { tracks, groups, trips, shapes, quality };
+  return { tracks, groups, trips, shapes, quality, contestedDepartures };
 }
 
 function lowerBound(readings, target) {
