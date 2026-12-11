@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#152d36">
+  <title>Dwellclock — Transit service replay</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Dwellclock</span>
+    <div class="actions">
+      <button id="load-sample" type="button">Load sample</button>
+      <button id="open" class="primary" type="button">Import files</button>
+    </div>
+  </header>
+  <main>
+    <div class="title-block">
+      <div><p class="kicker">Transit operations replay</p><h1 id="title">Service review</h1><p id="service-label"></p></div>
+      <div class="choices">
+        <div><label for="route">Route and direction</label><select id="route"></select></div>
+        <div><label for="checkpoint">Headway checkpoint</label><select id="checkpoint"></select></div>
+      </div>
+    </div>
+    <p id="status" class="status" role="status"></p>
+
+    <div class="workbench">
+      <section class="map-panel" aria-labelledby="map-heading">
+        <header class="panel-title"><div><h2 id="map-heading">Route replay</h2><p id="shape-label"></p></div><output id="clock" aria-live="off">—</output></header>
+        <div id="map" class="map"></div>
+        <footer class="map-footer">
+          <div class="legend">
+            <span><i class="observed" aria-hidden="true"></i> Observed</span>
+            <span><i class="interpolated" aria-hidden="true"></i> Interpolated</span>
+            <span><i class="stop" aria-hidden="true"></i> Stop</span>
+          </div>
+          <p id="map-count" aria-live="off"></p>
+        </footer>
+        <div class="timeline">
+          <div class="timeline-controls">
+            <button id="play" type="button">Play</button>
+            <button id="back" type="button" aria-label="Back one minute">−1 min</button>
+            <button id="forward" type="button" aria-label="Forward one minute">+1 min</button>
+            <div class="speed"><label for="speed">Speed</label><select id="speed">
+              <option value="1">1×</option><option value="15">15×</option><option value="60" selected>60×</option><option value="180">180×</option>
+            </select></div>
+          </div>
+          <label for="time">Service time</label>
+          <input id="time" type="range" min="0" max="1" step="1" value="0">
+          <div class="endpoints"><span id="from-time"></span><span id="to-time"></span></div>
+        </div>
+      </section>
+
+      <aside class="right-column">
+        <section class="side" aria-labelledby="headways-heading">
+          <header class="panel-title"><div><h2 id="headways-heading">Headway review</h2><p id="headway-stop"></p></div></header>
+          <div id="headways" class="headways"></div>
+          <p class="help">Alerts use ≥150% or ≤50% of the scheduled interval. Gaps in the recording can affect the result.</p>
+        </section>
+        <section class="side" aria-labelledby="vehicles-heading">
+          <header class="panel-title"><h2 id="vehicles-heading">Positions at playhead</h2></header>
+          <div id="vehicles" class="vehicles"></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="lower" aria-labelledby="schedule-heading">
+      <header class="panel-title"><div><h2 id="schedule-heading">Planned vs. recorded departures</h2><p id="schedule-stop"></p></div>
+        <button id="export" type="button">Export review</button>
+      </header>
+      <p class="table-hint">Scroll to see all departure columns.</p>
+      <div id="schedule" class="table-wrap" tabindex="0" role="region" aria-label="Scrollable departure table"></div>
+    </section>
+    <details class="quality">
+      <summary>Recording quality <span id="quality-summary"></span></summary>
+      <div id="quality" class="quality-body"></div>
+    </details>
+  </main>
+
+  <dialog id="import-dialog" aria-labelledby="import-heading">
+    <form id="import">
+      <h2 id="import-heading">Import a service day</h2>
+      <p>Select extracted GTFS text tables and a UTF-8 vehicle recording. Files stay in this tab.</p>
+      <label for="files">GTFS tables</label>
+      <input id="files" type="file" accept=".txt,text/plain" multiple required>
+      <label for="recording">Vehicle recording CSV</label>
+      <input id="recording" type="file" accept=".csv,text/csv" required>
+      <label for="date">Service date</label>
+      <input id="date" type="date" min="2000-01-01" max="2099-12-31" value="2026-10-14" required>
+      <p id="import-error" role="alert"></p>
+      <div class="dialog-actions"><button id="cancel" type="button">Cancel</button><button id="submit" class="primary" type="submit">Open replay</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
