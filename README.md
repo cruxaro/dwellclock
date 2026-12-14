@@ -10,10 +10,9 @@ Review transit service against the timetable. Dwellclock replays recorded vehicl
 
 Install Node.js 24 or newer. The application has no runtime package dependencies.
 
-Sign in to GitHub CLI with an account that has access to the private repository.
 
 ```sh
-gh repo clone cruxaro/dwellclock
+git clone https://github.com/cruxaro/dwellclock.git
 cd dwellclock
 npm start
 ```
